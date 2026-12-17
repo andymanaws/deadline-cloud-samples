@@ -134,6 +134,7 @@ deadline-cloud-for-maya/
 
 ```yaml
 specificationVersion: jobtemplate-2023-09
+extensions: [EXPR, TASK_CHUNKING, REDACTED_ENV_VARS, FEATURE_BUNDLE_1, WRAP_ACTIONS]
 name: Maya Render Job
 
 parameterDefinitions:

@@ -358,28 +358,26 @@ OpenJD has strict type requirements:
 | String | STRING | Direct mapping |
 | Integer | INT | Must be numeric |
 | Float | FLOAT | Must be numeric |
-| Boolean | STRING | Use 'true'/'false' with allowedValues |
+| Boolean | BOOL | Requires the `EXPR` extension. No `allowedValues`. |
 | File path | PATH | Enables path mapping |
 | Enum/Choice | STRING | Use allowedValues |
 
 #### 4.3 Handle Boolean Parameters
-OpenJD doesn't have a native boolean type:
-
+Use the `BOOL` parameter type. It requires the `EXPR` extension, and it does not take `allowedValues`:
 ```yaml
-# OpenJD boolean pattern
-- name: gpu_rendering
-  type: STRING
-  default: 'false'
-  allowedValues: ['true', 'false']
-  userInterface:
-    control: CHECK_BOX
+extensions: [EXPR]  # plus the rest; see SKILL.md, Extensions
+parameterDefinitions:
+  - name: gpu_rendering
+    type: BOOL
+    default: false
+    userInterface:
+      control: CHECK_BOX
 ```
-
-In Python script:
+Interpolated into an embedded script, a `BOOL` renders as `true` or `false`, so this still works:
 ```python
 gpu_enabled = '{{Param.gpu_rendering}}' == 'true'
 ```
-
+When submitting through the API, pass a `BOOL` as `{'bool': 'true'}` (see `deadline-cloud-api.md`).
 ### Phase 5: Script Generation Patterns
 
 #### 5.1 Identify Script Structure
@@ -535,7 +533,7 @@ setRaytracingMode(1)  # GPU mode
 - [ ] No blocked modules imported
 - [ ] No crash-causing functions used
 - [ ] All parameters have correct types
-- [ ] Boolean parameters use string 'true'/'false'
+- [ ] Boolean parameters use `BOOL`, and `extensions` are declared
 - [ ] PATH parameters for all file paths
 - [ ] Error handling uses openjd_fail messages
 - [ ] No sys.exit() or similar blocked calls
@@ -647,7 +645,7 @@ Create a compatibility document:
 |-------------|--------|-------|
 | RenderWidth | render_width | INT type |
 | RenderHeight | render_height | INT type |
-| GPURendering | gpu_rendering | STRING 'true'/'false' |
+| GPURendering | gpu_rendering | BOOL |
 ```
 
 #### 9.3 Document Testing Procedures
@@ -734,7 +732,7 @@ done
 1. Extract parameter collection logic from submission script
 2. Create CLI argument parser for parameters
 3. Generate OpenJD template programmatically
-4. Format parameters with type wrappers (`{'string': value}`)
+4. Format parameters with type wrappers (`{'string': value}`, `{'bool': 'true'}`)
 5. Configure job attachments (VIRTUAL or COPIED)
 6. Call `deadline_client.create_job()` with formatted data
 
@@ -812,6 +810,7 @@ def create_openjd_template(params):
     """Generate OpenJD template from parameters"""
     template = {
         'specificationVersion': 'jobtemplate-2023-09',
+        'extensions': ['EXPR', 'TASK_CHUNKING', 'REDACTED_ENV_VARS', 'FEATURE_BUNDLE_1', 'WRAP_ACTIONS'],
         'name': 'VRED Render Job',
         'parameterDefinitions': [
             {'name': 'scene_file', 'type': 'PATH'},
@@ -853,6 +852,8 @@ def format_parameters(params, template):
             formatted[name] = {'path': value}
         elif param_type == 'INT':
             formatted[name] = {'int': str(value)}
+        elif param_type == 'BOOL':
+            formatted[name] = {'bool': str(value).lower()}
         else:
             formatted[name] = {'string': value}
     

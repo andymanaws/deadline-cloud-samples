@@ -230,6 +230,15 @@ def escape_script_args(obj):
     return obj
 ```
 
+### Error 5: Unsupported extension
+
+**Error:**
+```
+Unsupported extension names: <NAME>
+```
+**Fix:** Upgrade the tools with `pip install --upgrade openjd-cli openjd-model`. If the extension is still
+rejected, remove only that extension from `extensions` and tell the user which one and why.
+
 ## Integration Examples
 
 ### Pre-commit Hook
@@ -332,6 +341,7 @@ Before submitting to AWS Deadline Cloud:
 
 ### Template Structure
 - [ ] `specificationVersion` is set
+- [ ] `extensions` lists every extension the validator and Deadline Cloud accept
 - [ ] `name` and `description` are present
 - [ ] All `parameterDefinitions` have correct types
 - [ ] `jobEnvironments` have unique names

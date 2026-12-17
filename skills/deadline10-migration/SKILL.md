@@ -35,6 +35,18 @@ parts the integration lacks, such as custom parameters, pre- and post-render ste
 
 This skill is a migration framework. Keep each application's migration in the user's own project. If a migration is generic enough, propose it as a sample under `job_bundles/`.
 
+## Extensions
+
+Enable every OpenJD extension that both the validator and Deadline Cloud accept in each template you
+produce. Do not try to minimize them. Extensions unlock features this skill relies on, such as `EXPR` for
+`BOOL` and list parameters and for expressions, and `TASK_CHUNKING` for chunked frame ranges.
+
+Read the current extension list in the Template Schemas ("Job Template" section) and in RFC 0002; paths are
+in [references/external-references.md](references/external-references.md). If `openjd check` rejects an
+extension as unsupported, upgrade `openjd-cli` and `openjd-model`. If it is still rejected, or if the
+validator accepts an extension that Deadline Cloud might not, leave out only that extension, check the
+Deadline Cloud documentation or ask the user, and say which extension you left out and why.
+
 ## Before you start
 
 1. **Confirm no Deadline Cloud integration covers the application** (see Scope).
@@ -42,7 +54,8 @@ This skill is a migration framework. Keep each application's migration in the us
    copy it into this repository, because it is third-party code.
 3. **Fetch references when needed**, into a scratch directory outside this repository (`<REFS>`).
    Commands and paths are in [references/external-references.md](references/external-references.md).
-4. Install the validation tools in a virtual environment: `pip install openjd-cli openjd-model`.
+4. Install the validation tools in a virtual environment: `pip install --upgrade openjd-cli openjd-model`.
+   Keep them current, because extension support follows the tool versions.
 
 ## Choose the route
 
@@ -63,10 +76,9 @@ for lightweight command-line tools. See [references/adaptor-pattern.md](referenc
    failures, and version gates. Build a compatibility matrix and skip dead code.
 3. **Check restrictions.** Note blocked Python modules (`traceback`, `sys.exit`, `subprocess`) and
    functions that crash the host application.
-4. **Map parameters** to OpenJD parameter types (booleans become `STRING` with `allowedValues`, file
-   paths become `PATH`).
-5. **Write the template.** Convert generated scripts into `embeddedFiles`. Report progress with
-   `openjd_status:` and failures with `openjd_fail:`.
+4. **Map parameters** to OpenJD parameter types (booleans become `BOOL`, file paths become `PATH`).
+5. **Write the template.** Declare `extensions` (see [Extensions](#extensions)). Convert generated scripts
+   into `embeddedFiles`. Report progress with `openjd_status:` and failures with `openjd_fail:`.
 6. **Validate** with `openjd check`, then `openjd run --tasks <one task>` for a representative task.
    Follow [references/openjd-validation.md](references/openjd-validation.md).
 7. **Test on a farm** with a small job, and verify the output files.

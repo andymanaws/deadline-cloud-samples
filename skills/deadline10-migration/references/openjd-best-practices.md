@@ -15,6 +15,8 @@ Every OpenJD job template has these key sections:
 
 ```yaml
 specificationVersion: 'jobtemplate-2023-09'
+# Enable every extension the validator and Deadline Cloud accept (see SKILL.md, Extensions)
+extensions: [EXPR, TASK_CHUNKING, REDACTED_ENV_VARS, FEATURE_BUNDLE_1, WRAP_ACTIONS]
 name: MyApplicationJob
 description: Job description
 
@@ -59,6 +61,7 @@ parameters = {
 - `STRING` → `{'string': 'value'}`
 - `INT` → `{'int': '123'}`  (string representation)
 - `FLOAT` → `{'float': '3.14'}`  (string representation)
+- `BOOL` → `{'bool': 'true'}`  (string representation, `EXPR` extension)
 - `PATH` → `{'path': '/path/to/file'}`
 
 ### 2. Step Environments
@@ -138,13 +141,10 @@ Path mapping rules are NOT part of attachments. The OpenJD session handles them.
 ### 1. Install OpenJD Validator
 
 ```bash
-pip install openjd-model
+pip install --upgrade openjd-cli openjd-model
 ```
 
-Add to `requirements.txt`:
-```
-openjd-model>=0.8.0
-```
+Add `openjd-cli` and `openjd-model`, unpinned, to `requirements.txt`.
 
 ### 2. Create Validation Script
 

@@ -27,6 +27,8 @@ git clone --depth 1 https://github.com/OpenJobDescription/openjd-specifications.
 | Template samples | `samples/v2023-09/job_templates/` |
 | Tutorials | `wiki/` |
 | Extensions and proposals | `rfcs/` |
+| Which extensions exist and what each unlocks | `wiki/2023-09-Template-Schemas.md` ("Job Template" section) and `rfcs/0002-model-extensions.md` |
+| Expression language (`EXPR`) | `wiki/2026-02-Expression-Language.md` |
 
 ## Deadline Cloud for Maya (reference adaptor and submitter)
 

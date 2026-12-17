@@ -21,9 +21,15 @@ Each parameter value must be wrapped in a dictionary with the appropriate type k
 # FLOAT parameters
 {'float': '3.14'}  # Note: Must be string representation
 
+# BOOL parameters (EXPR extension)
+{'bool': 'true'}  # Note: Must be a string. true/false, yes/no, on/off, 1/0, case-insensitive
+
 # PATH parameters (special handling required)
 {'path': '/path/to/file'}
 ```
+
+The `JobParameter` union has more members, such as list types. See the
+[JobParameter API reference](https://docs.aws.amazon.com/deadline-cloud/latest/APIReference/API_JobParameter.html).
 
 ### Example Parameter Formatting
 
@@ -55,6 +61,8 @@ param_def = next(
 )
 if param_def and param_def.get('type') == 'PATH':
     formatted_parameters[param_name] = {'path': param_value}
+elif param_def and param_def.get('type') == 'BOOL':
+    formatted_parameters[param_name] = {'bool': str(param_value).lower()}
 else:
     formatted_parameters[param_name] = {'string': param_value}
 ```
@@ -336,13 +344,10 @@ python3 scripts/validate_with_openjd.py debug_bundle/template.json
 ### Installation
 
 ```bash
-pip install openjd-model
+pip install --upgrade openjd-cli openjd-model
 ```
 
-Add to `requirements.txt`:
-```
-openjd-model>=0.8.0
-```
+Add `openjd-cli` and `openjd-model`, unpinned, to `requirements.txt`.
 
 ### Validation Script
 
@@ -518,7 +523,7 @@ Before submitting jobs to AWS Deadline Cloud:
 1. **Always validate with openjd-model** before submission to catch specification violations
 2. **Always wrap parameter values** in type-specific dictionaries
 3. **PATH parameters** require `{'path': value}` format
-4. **Numeric parameters** must be string representations: `{'int': '123'}`
+4. **Numeric and boolean parameters** must be string representations: `{'int': '123'}`, `{'bool': 'true'}`
 5. **Manifest structure** requires all five fields: rootPath, rootPathFormat, inputManifestPath, inputManifestHash, outputRelativeDirectories
 6. **Path mapping rules** are NOT part of attachments - they're handled by OpenJD session
 7. **Multi-line scripts** must have newlines escaped before JSON serialization

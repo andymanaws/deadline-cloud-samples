@@ -390,6 +390,7 @@ def configure_render():
 ```python
 def configure_feature():
     # Check if feature is enabled
+    # A BOOL parameter (EXPR extension) renders as 'true' or 'false'
     feature_enabled = '{{Param.feature_enabled}}' == 'true'
     
     if feature_enabled:
